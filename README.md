@@ -1,2 +1,3 @@
-# movie-revenue-prediction
-Predicting movie revenue from pre-release information with PySpark, LightGBM, and a results dashboard
+# Movie Revenue Prediction
+
+Work in progress. Estimates worldwide movie revenue from information known before release.

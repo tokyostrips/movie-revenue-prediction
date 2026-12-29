@@ -1,0 +1,15 @@
+# Data and environments
+data/
+.venv/
+__pycache__/
+*.pyc
+
+# Testing and tools
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Spark local files
+spark-warehouse/
+metastore_db/
+derby.log
