@@ -125,3 +125,43 @@ def add_history(person_df, prefix):
         F.count("id").over(w).alias(f"{prefix}_prev_films"),
         F.avg("log_revenue").over(w).alias(f"{prefix}_prev_mean_log_rev"),
     )
+
+def build_training_table(spark):
+    """Combine every step into one feature table with one row per film."""
+    movies, credits = load_raw(spark)
+    base = clean(parse(movies, credits)).cache()
+
+    dirs = add_history(director_table(base), "dir")
+    leads = add_history(lead_table(base), "lead")
+
+    feat = (
+        base.join(dirs, on="id", how="left")
+        .join(leads, on="id", how="left")
+        .withColumn("release_year", F.year("release_date"))
+        .withColumn("release_month", F.month("release_date"))
+        .withColumn(
+            "n_genres",
+            F.when(F.col("genres_arr").isNull(), 0)
+            .otherwise(F.size("genres_arr")),
+        )
+        .withColumn(
+            "cast_size",
+            F.when(F.col("cast_arr").isNull(), 0)
+            .otherwise(F.size("cast_arr")),
+        )
+        .withColumn(
+            "has_homepage",
+            F.when(F.trim(F.coalesce(F.col("homepage"), F.lit(""))) != "", 1)
+            .otherwise(0),
+        )
+        .withColumn(
+            "is_english",
+            F.when(F.col("original_language") == "en", 1).otherwise(0),
+        )
+        .withColumn(
+            "primary_genre",
+            F.col("genres_arr").getItem(0).getField("name"),
+        )
+    )
+    keep = ["id", "title", "release_date", "primary_genre", *FEATURES, TARGET]
+    return feat.select(*keep)
