@@ -73,3 +73,55 @@ def clean(df):
         .withColumn("log_budget", F.log1p(F.col("budget")))
         .withColumn("log_revenue", F.log1p(F.col("revenue")))
     )
+
+def director_table(df):
+    """One row per film: its director (first listed director)."""
+    return (
+        df.select(
+            "id", "release_date", "log_revenue",
+            F.explode("crew_arr").alias("crew"),
+        )
+        .filter(F.col("crew.job") == "Director")
+        .select(
+            "id",
+            F.col("crew.name").alias("person"),
+            "release_date",
+            "log_revenue",
+        )
+        .dropDuplicates(["id"])
+    )
+
+
+def lead_table(df):
+    """One row per film: its top-billed actor (cast order 0)."""
+    return (
+        df.select(
+            "id", "release_date", "log_revenue",
+            F.explode("cast_arr").alias("member"),
+        )
+        .filter(F.col("member.order") == 0)
+        .select(
+            "id",
+            F.col("member.name").alias("person"),
+            "release_date",
+            "log_revenue",
+        )
+    )
+
+
+def add_history(person_df, prefix):
+    """
+    For each film, count the same person's EARLIER films and their average
+    log revenue. The window stops just before the current row, so a film
+    never uses its own revenue.
+    """
+    w = (
+        Window.partitionBy("person")
+        .orderBy("release_date", "id")
+        .rowsBetween(Window.unboundedPreceding, -1)
+    )
+    return person_df.select(
+        "id",
+        F.count("id").over(w).alias(f"{prefix}_prev_films"),
+        F.avg("log_revenue").over(w).alias(f"{prefix}_prev_mean_log_rev"),
+    )
