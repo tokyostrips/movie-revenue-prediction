@@ -1,0 +1,14 @@
+{
+  "log_budget": 17.034386422832473,
+  "runtime": 107.0,
+  "release_year": 2002.0,
+  "release_month": 7.0,
+  "n_genres": 3.0,
+  "cast_size": 18.0,
+  "has_homepage": 0.0,
+  "is_english": 1.0,
+  "dir_prev_films": 1.0,
+  "dir_prev_mean_log_rev": 17.954789646980682,
+  "lead_prev_films": 1.0,
+  "lead_prev_mean_log_rev": 18.038493717375545
+}
