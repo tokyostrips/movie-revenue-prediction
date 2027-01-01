@@ -32,7 +32,7 @@ Run `streamlit run app/streamlit_app.py` to open a dashboard with four tabs:
 3. **Error analysis:** filter by genre, see the largest misses, and compare errors across release periods.
 4. **What drives the estimate:** feature importance and SHAP explanations.
 
-[Insert screenshot of the dashboard here]
+![Dashboard demo](artifacts/demo.gif)
 
 ## Data
 
