@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY requirements-app.txt .
 RUN pip install --no-cache-dir --default-timeout=300 --retries 10 -r requirements-app.txt
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 
 COPY src/ src/
 COPY app/ app/
